@@ -3,6 +3,10 @@ package personnages;
 import objets.Equipement;
 
 public class Romain {
+	public int getForce() {
+		return force;
+	}
+
 	private String nom;
 	private int force;
 	private Equipement[] equipements = new Equipement[2];
@@ -26,17 +30,23 @@ public class Romain {
 		return "Le romain " + nom + " : ";
 	}
 
-	public void recevoirCoup(int forceCoup) {
-		assert forceCoup > 0;
-		int preForce = force;
-		force = force - forceCoup;
-		assert isInvariantVerified();
-		if (force < 1) {
-			parler("J'abandonne!!!");
+	/*
+	 * public void recevoirCoup(int forceCoup) { assert forceCoup > 0; int preForce
+	 * = force; force = force - forceCoup; assert isInvariantVerified(); if (force <
+	 * 1) { parler("J'abandonne!!!"); } else { parler("Aie!!!"); } assert preForce >
+	 * force; }
+	 */
+	public Equipement[] recevoirCoup(int forceCoup) {
+		Equipement[] equipementEjecte = null;
+		forceCoup = calculerResistanceEquipement(forceCoup);
+		force -= forceCoup;
+		if (force == 0) {
+			parler("Aïe");
 		} else {
-			parler("Aie!!!");
+			equipementEjecte = ejecterEquipement();
+			parler("J'abandonne...");
 		}
-		assert preForce > force;
+		return equipementEjecte;
 	}
 
 	private boolean isInvariantVerified() {
@@ -66,6 +76,43 @@ public class Romain {
 		this.equipements[nbEquipement] = equipement;
 		nbEquipement++;
 		System.out.print("s'equipe avec un " + equipement + ".\n");
+	}
+
+	private int calculerResistanceEquipement(int forceCoup) {
+		String texte = "Ma force est de " + this.force + ", et la force du coup est de " + forceCoup + "!";
+		int resistanceEquipement = 0;
+		if (nbEquipement != 0) {
+			for (int i = 0; i < nbEquipement; i++) {
+				if ((equipements[i] != null && equipements[i].equals(Equipement.BOUCLIER)) == true) {
+					resistanceEquipement += 8;
+				} else {
+					System.out.println("Equipement casque");
+					resistanceEquipement += 5;
+				}
+			}
+		}
+		parler(texte);
+		forceCoup -= resistanceEquipement;
+		if (forceCoup < 0)
+			forceCoup = 0;
+		return forceCoup;
+	}
+
+	private Equipement[] ejecterEquipement() {
+		Equipement[] equipementEjecte = new Equipement[nbEquipement];
+		System.out.println("L'équipement de " + nom.toString() + " s'envole sous la force du coup.");
+		// TODO
+		int nbEquipementEjecte = 0;
+		for (int i = 0; i < nbEquipement; i++) {
+			if (equipements[i] == null) {
+				continue;
+			} else {
+				equipementEjecte[nbEquipementEjecte] = equipements[i];
+				nbEquipementEjecte++;
+				equipements[i] = null;
+			}
+		}
+		return equipementEjecte;
 	}
 
 	public static void main() {
